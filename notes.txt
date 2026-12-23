@@ -1,0 +1,3 @@
+Optional. One line per day, such as:
+Day 7 would be "7: tape loop and one synth"
+(Lines need a day number and a colon. These override the message typed when uploading.)

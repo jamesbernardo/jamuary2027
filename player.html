@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamuary 2027</title>
+<meta name="claude:search" content="A music player for a month of daily jams, laid out as record sleeves. Swipe between square sleeves, each a black and white museum object on a flat colour with grooves drawn from the track. A calendar shows the month. Mess with it opens twelve touch effects and a button that chops the jam into a new one.">
+<meta name="description" content="A jam a day, all through January.">
+<meta property="og:title" content="Jamuary 2027">
+<meta property="og:description" content="A jam a day, all through January.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232346b0'/%3E%3Cg fill='none' stroke='%23fff'%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3Ccircle cx='8' cy='8' r='5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="assets/ribes.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Ribes;src:url(assets/ribes.woff2);font-display:swap}
+@font-face{font-family:Hanken;src:url(assets/hanken.woff2);font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111213);--ink:light-dark(#111213,#f3f4f4);--soft:light-dark(#62676a,#9da2a5);--line:light-dark(#d5d8d9,#36393b);--g:#2346b0;--k:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Hanken,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0;padding:0}ol{list-style:none}
+h2{font:400 60px/1.1 Ribes,"Arial Black",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:left}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+svg{display:block}.soft{color:var(--soft);font-weight:400}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;height:52px;padding:0 20px;background:var(--bg)}
+.bar h1{font:inherit;font-weight:500}.bar button{height:44px}
+#one .bar{position:sticky;top:0;z-index:2}
+#art{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--g);overscroll-behavior-x:contain}
+#art::-webkit-scrollbar{display:none}#art li{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}#art svg{width:100%;height:auto}
+#one{display:flex;flex-direction:column;min-height:100svh}
+.info{flex:1;display:flex;flex-direction:column;padding:14px 20px 0}
+#title{white-space:nowrap;overflow:visible}#note{margin-top:6px}#note:empty,#say:empty{display:none}
+#seek{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:4px 0 0;background:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,0%),var(--line) 0)}
+#seek::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,0%),var(--line) 0)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--ink)}
+#seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
+.keys{display:flex;justify-content:space-between;align-items:center;margin:auto 0;padding:4px 0}
+.keys button{width:52px;height:52px;display:grid;place-items:center}.keys svg{width:28px;height:28px;fill:currentColor}#play svg{width:52px;height:52px}
+.keys :disabled{opacity:.25}#play .b,.on #play .a{display:none}.on #play .b{display:block}
+.lnk{display:flex;margin:0 -20px;border-top:1px solid var(--line)}.lnk button{flex:1;height:56px;padding:0 20px}
+#mess{background:var(--g);color:var(--k)}#share{text-align:right}
+#credit{font-size:14px;padding:8px 0 14px}
+#two{padding:0 20px 40px;border-top:1px solid var(--line);scroll-margin-top:52px}
+#two .bar{padding:0;height:auto;min-height:60px;flex-wrap:wrap;gap:0 16px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#cal>*{aspect-ratio:1;display:block;overflow:hidden}#cal .d{aspect-ratio:auto;text-align:center;font-size:14px;color:var(--soft);font-weight:400}
+#cal .e{border:1px solid var(--line);display:grid;place-items:center;color:var(--soft);font-weight:400;font-size:15px}#cal .now{border:2px solid var(--ink);color:var(--ink)}
+#cal .cur{outline:3px solid var(--ink);outline-offset:1px}#cal svg{width:100%;height:100%}
+.go{display:flex;gap:10px;margin:20px 0 12px}.go button{flex:1;height:52px;border:1px solid var(--ink);padding:0 16px}.go button:first-child{background:var(--ink);color:var(--bg)}
+#list button{display:grid;grid-template-columns:34px 1fr auto;width:100%;min-height:46px;align-items:center;border-top:1px solid var(--line);font-size:17px}
+#list span:not(.n){color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}#list .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list .cur .n{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--g)}
+details{border-top:1px solid var(--line);padding-top:14px;font-weight:400;color:var(--soft)}summary{cursor:pointer;min-height:32px}details li{padding:3px 0}
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0 0 env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+dialog[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+dialog,dialog *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+dialog::backdrop{background:var(--bg)}
+#ptitle{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen{position:relative;height:116px;background:var(--g)}#screen canvas{position:absolute;inset:14px 20px;width:calc(100% - 40px);height:calc(100% - 28px)}
+#phint{padding:9px 20px;min-height:40px;font-size:15px}
+#fx{display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+#fx button{position:relative;background:var(--bg);touch-action:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;font-size:15px;line-height:1.15;overflow:hidden}
+#fx svg{flex:1;min-height:0;width:100%;max-height:112px;margin-top:8px;fill:none;stroke:currentColor;stroke-width:3;position:relative;order:2}#fx .f{fill:currentColor;stroke:none}#fx span{position:relative}
+#fx button::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--g) calc(var(--a,.5)*100%),color-mix(in srgb,var(--g) 72%,var(--bg)) 0);opacity:0}
+#fx .hit{color:var(--k)}#fx .hit::before{opacity:1}#fx kbd{position:absolute;right:12px;top:10px;font:400 14px Hanken,sans-serif;opacity:.6;display:none}
+.ribbon{position:relative;height:52px;touch-action:none;cursor:ew-resize;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:15px;color:var(--soft);font-weight:400}
+.ribbon i{position:absolute;top:8px;bottom:8px;left:50%;width:4px;margin-left:-2px;background:var(--ink)}
+.make{display:flex;background:var(--ink);color:var(--bg)}.make button{height:62px;padding:0 20px;white-space:nowrap}.make #new{flex:1}.make :disabled{opacity:.5}
+@media(max-width:899px){#title,#say,#note{max-width:100%}}
+@media(max-width:899px) and (max-height:760px){#art svg{height:min(100vw,calc(100svh - 400px));width:100%}h2{font-size:48px}#credit{display:none}}
+@media(max-height:680px){#screen{height:72px}#fx svg{margin-top:4px}.make button{height:52px}.ribbon{height:44px}}
+@media(max-height:480px){#fx{grid-template:repeat(2,minmax(0,1fr))/repeat(6,minmax(0,1fr))}#fx svg{display:none}#screen{height:44px}#phint{display:none}}
+@media(min-width:900px){
+ .wrap{display:grid;grid-template-columns:minmax(380px,min(42vw,calc(100vh - 330px))) minmax(0,1fr);max-width:1500px;margin:auto}
+ #one{position:sticky;top:0;height:100vh;min-height:660px;border-right:1px solid var(--line)}.info{padding:18px 28px 0}#one .bar{padding:0 28px}.lnk{margin:0 -28px}.lnk button{padding:0 28px}
+ #two{border:0;padding:0 28px 40px}#toMonth{display:none}#cal{gap:8px}h2{font-size:76px}.keys{justify-content:flex-start;gap:28px}
+ dialog{width:min(920px,94vw);height:min(860px,94vh);margin:auto}dialog::backdrop{background:#0009}#fx{grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr))}
+}
+@media(hover:hover) and (min-width:900px){#fx kbd{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section id="one" aria-label="Player">
+  <header class="bar"><h1>Jamuary 2027</h1><button id="toMonth">Month</button></header>
+  <ol id="art" tabindex="-1"></ol>
+  <div class="info">
+   <h2 id="title">Jamuary</h2>
+   <p id="when" class="soft">A jam a day, all through January. The first one lands on New Year’s Day.</p>
+   <p id="note"></p>
+   <div id="deck" hidden>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the jam">
+   </div>
+   <div class="keys" id="keys" hidden>
+    <button id="prev" aria-label="Previous jam"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM20 5v14L9 12z"/></svg></button>
+    <button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M7 4h3.500v16H7zM13.500 4H17v16h-3.500z"/></svg></button>
+    <button id="next" aria-label="Next jam"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+   </div>
+   <p id="say" role="status"></p>
+   <p id="credit" class="soft"></p>
+   <div class="lnk" id="lnk" hidden><button id="mess">Mess with it</button><button id="share">Copy link</button></div>
+  </div>
+ </section>
+ <main id="two">
+  <div class="bar"><p id="sum"></p><p id="pre" class="soft"></p></div>
+  <div id="cal"></div>
+  <div class="go" id="go" hidden><button id="all">Play from day 1</button><button id="dip">Lucky dip</button></div>
+  <ol id="list"></ol>
+  <details id="about" hidden><summary>Where the objects come from</summary><p>Early sound discs and geometry models from the National Museum of American History, free to use through Smithsonian Open Access. Bassy jams get the smooth ones and bright jams get the spiky ones. The grooves are the track, from its start at the edge to its end in the middle.</p><ol id="src"></ol></details>
+ </main>
+</div>
+<dialog id="pad" aria-labelledby="ptitle">
+ <div class="bar"><p id="ptitle"></p><button id="pclose">Close</button></div>
+ <div id="screen"><canvas id="scope"></canvas></div>
+ <p id="phint" class="soft" role="status"></p>
+ <div id="fx"></div>
+ <div class="ribbon" id="ribbon"><span>Less treble</span><span>Less bass</span><i id="knob"></i></div>
+ <div class="make"><button id="new">Make your own jam</button><button id="orig" hidden>Original</button><button id="send" hidden>Copy link</button></div>
+</dialog>
+<audio id="audio" preload="none"></audio>
+<script>
+{
+const DATA=/*DATA*/null||{year:2027,jams:[]};
+const $=i=>document.getElementById(i),audio=$('audio'),jams=DATA.jams,byDay=new Map(jams.map(j=>[j.day,j]));
+// One colour a week, and the ink that reads on it.
+const WEEKS=[['#cf3b22','#fff'],['#dda31f','#17181a'],['#2346b0','#fff'],['#b3b6b4','#17181a'],['#17523e','#fff']];
+const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`,two=n=>String(n).padStart(2,'0');
+const lead=(new Date(DATA.year,0,1).getDay()+6)%7,cell=d=>({c:(d-1+lead)%7,r:(d-1+lead)/7|0}),inks=d=>WEEKS[Math.min(4,cell(d).r)];
+const file=j=>`audio/${two(j.day)}.mp3?v=${j.v}`,dateOf=d=>new Date(DATA.year,0,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+let cur=null,loaded=null,wantAt=0,nodded=false,aim=-1;const heard=new Set();
+const pos=()=>loaded===cur&&cur?(audio.readyState?audio.currentTime:wantAt)/cur.secs:0;
+
+// The sleeve: grooves run from the start of the jam at the edge to its end in the middle, and loud moments cut thicker.
+function sleeve(j,n){
+ const {c,r}=cell(j.day),[g,k]=inks(j.day),cx=170+(340*(c+.5)/7-170)*.42,cy=170+(340*(r+.5)/5-170)*.3,R=Math.hypot(Math.max(cx,340-cx),Math.max(cy,340-cy)),s=R/n;
+ const v=Array.from({length:n},(_,i)=>{const a=i*j.peaks.length/n|0,b=Math.max(a+1,(i+1)*j.peaks.length/n|0);return Math.max(...j.peaks.slice(a,b))}),q=[...v].sort((a,b)=>a-b),lo=q[q.length*.04|0],hi=q[q.length*.97|0];
+ const o=v.map((x,i)=>`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R-(i+.5)*s).toFixed(2)}" stroke-width="${(s*(.06+.4*Math.max(0,Math.min(1,(x-lo)/(hi-lo||1)))**2)).toFixed(2)}"/>`).join('');
+ const Z=n>30?(j.art.disc?236:252):300;
+ return`<svg viewBox="0 0 340 340" preserveAspectRatio="xMidY${r<2?'Min':r>2?'Max':'Mid'} slice" aria-hidden="true"><rect width="340" height="340" fill="${g}"/><g fill="none" stroke="${k}">${o}</g><image href="assets/objects/${two(j.art.n)}.webp" x="${cx-Z/2}" y="${cy-Z/2}" width="${Z}" height="${Z}"/></svg>`;
+}
+const RINGS=64;
+$('art').innerHTML=jams.length?jams.map(()=>'<li></li>').join(''):`<li>${`<svg viewBox="0 0 340 340" aria-hidden="true"><rect width="340" height="340" fill="${WEEKS[0][0]}"/><g fill="none" stroke="#fff">${Array.from({length:40},(_,i)=>`<circle cx="190" cy="140" r="${i*7+4}" stroke-width=".8"/>`).join('')}</g></svg>`}</li>`;
+const slides=jams.length?[...$('art').children]:[];
+// Only the sleeves near the current one are drawn, so a full month stays light on a phone.
+const near=i=>{for(let k=i-2;k<=i+2;k++)if(slides[k]&&!slides[k].firstChild)slides[k].innerHTML=sleeve(jams[k],RINGS)};
+function grooves(){
+ const li=slides[jams.indexOf(cur)];if(!li?.firstChild)return;const live=loaded===cur,at=live?Math.floor(pos()*RINGS):RINGS;
+ if(li.dataset.at===String(at))return;li.dataset.at=at;li.querySelectorAll('circle').forEach((c,i)=>c.style.opacity=i<=at?1:.32);
+}
+function bars(canvas,j,done){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const r=Math.min(devicePixelRatio||1,2),W=Math.round(w*r),H=Math.round(h*r);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const c=canvas.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.fillStyle=inks(cur.day)[1];
+ const n=Math.min(j.peaks.length,w/4|0),step=w/n;
+ for(let i=0;i<n;i++){const p=Math.max(...j.peaks.slice(i*j.peaks.length/n|0,Math.max((i*j.peaks.length/n|0)+1,(i+1)*j.peaks.length/n|0))),b=Math.max(2,p/99*h);c.globalAlpha=done===undefined||i/n<done?1:.38;c.fillRect(i*step,(h-b)/2,Math.max(1,step-2),b)}
+}
+
+const now=DATA.today?new Date(DATA.today+'T12:00'):new Date(),today=now.getFullYear()===DATA.year&&now.getMonth()===0?now.getDate():0;
+$('cal').innerHTML='MTWTFSS'.split('').map(x=>`<span class="d" aria-hidden="true">${x}</span>`).join('')+(lead?`<i style="grid-column:span ${lead};aspect-ratio:auto"></i>`:'')+Array.from({length:31},(_,i)=>{const j=byDay.get(i+1);return j?`<button data-day="${i+1}" aria-label="Day ${i+1}, ${esc(j.title)}">${sleeve(j,16)}</button>`:`<span class="e${i+1===today?' now':''}">${i+1}</span>`}).join('');
+$('list').innerHTML=[...jams].reverse().map(j=>`<li><button data-day="${j.day}"><span>${j.day}</span><span class="n">${esc(j.title)}</span><span>${clock(j.secs)}</span></button></li>`).join('');
+$('src').innerHTML=jams.map(j=>`<li>${j.day}. <a href="${esc(j.art.url)}">${esc(j.art.title)}</a></li>`).join('');
+
+function fit(){const t=$('title');t.style.fontSize='';const w=t.scrollWidth,m=t.clientWidth;if(w>m)t.style.fontSize=parseFloat(getComputedStyle(t).fontSize)*m/w*.99+'px'}
+function show(j,move=true){
+ const old=cur,i=jams.indexOf(j);cur=j;near(i);
+ if(old&&old!==j){const li=slides[jams.indexOf(old)];li.dataset.at='';li.querySelectorAll('circle').forEach(c=>c.style.opacity=1)}
+ const [g,k]=inks(j.day),s=document.documentElement.style;s.setProperty('--g',g);s.setProperty('--k',k);
+ $('title').textContent=j.title;fit();$('note').textContent=j.note||'';$('say').textContent='';$('credit').textContent=`Sleeve: ${j.art.title}`;
+ $('prev').disabled=!i;$('next').disabled=i===jams.length-1;
+ document.querySelectorAll('[data-day]').forEach(b=>{const on=+b.dataset.day===j.day;b.classList.toggle('cur',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+ if(move){const a=$('art'),x=i*a.clientWidth;if(Math.abs(a.scrollLeft-x)>2){aim=i;a.scrollTo({left:x,behavior:old&&Math.abs(jams.indexOf(old)-i)===1&&!calm.matches?'smooth':'instant'})}}
+ tick();
+}
+function start(j,at=0,move=true){
+ if(cur!==j)show(j,move);
+ if(loaded!==j){loaded=j;wantAt=at;audio.src=file(j)}else if(audio.readyState)audio.currentTime=at;else wantAt=at;
+ audio.play().catch(e=>{if(e.name!=='AbortError')$('say').textContent='That jam would not play. Try again.'});
+ try{history.replaceState(null,'',`#day-${j.day}`)}catch{}
+ if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:j.title,artist:`Jamuary ${DATA.year}`,album:`Day ${j.day}`,artwork:[{src:new URL(`assets/objects/${two(j.art.n)}.webp`,location.href).href,type:'image/webp'}]});
+}
+function toggle(){if(!cur)return;if(loaded!==cur)start(cur);else if(audio.paused)audio.play().catch(()=>{});else audio.pause()}
+function step(n){const j=jams[jams.indexOf(cur)+n];if(j)audio.paused&&!audio.ended?show(j):start(j)}
+function seekTo(f){if(!cur)return;if(loaded!==cur){loaded=cur;wantAt=f*cur.secs;audio.src=file(cur);audio.load()}else if(audio.readyState)audio.currentTime=f*cur.secs;else wantAt=f*cur.secs;tick()}
+function tick(){if(!cur)return;const f=pos();$('when').textContent=`${dateOf(cur.day)}, ${f?clock(f*cur.secs)+' of ':''}${clock(cur.secs)}`;$('seek').value=f*1000;$('seek').style.setProperty('--at',f*100+'%');$('seek').setAttribute('aria-valuetext',`${clock(f*cur.secs)} of ${clock(cur.secs)}`);grooves()}
+
+audio.onloadedmetadata=()=>{if(wantAt)audio.currentTime=wantAt;wantAt=0};audio.ontimeupdate=tick;
+audio.onplay=audio.onpause=()=>{const on=!audio.paused;$('one').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pause':'Play')};
+audio.onended=()=>{heard.add(cur.day);step(1);if(heard.size>=3&&!nodded){nodded=true;$('say').textContent='Three jams all the way through. You get the nod 🤘'}};
+// Swiping a sleeve into place changes the jam. If music was on, the new one plays.
+let settle=0;$('art').addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{const i=Math.round($('art').scrollLeft/$('art').clientWidth);if(aim>=0){if(i===aim)aim=-1;else return}const j=jams[i];if(j&&j!==cur)audio.paused?show(j,false):start(j,0,false)},90);near(Math.round($('art').scrollLeft/$('art').clientWidth))},{passive:true});
+$('art').addEventListener('pointerdown',()=>aim=-1);$('art').addEventListener('touchstart',()=>aim=-1,{passive:true});
+$('art').onclick=()=>cur&&toggle();
+$('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('seek').oninput=e=>seekTo(e.target.value/1000);
+const up=()=>{if(innerWidth<900)scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+const choose=e=>{const b=e.target.closest('[data-day]');if(b){start(byDay.get(+b.dataset.day));up()}};$('cal').onclick=$('list').onclick=choose;
+$('toMonth').onclick=()=>{if(scrollY>200)up();else $('two').scrollIntoView({behavior:calm.matches?'auto':'smooth'})};
+addEventListener('scroll',()=>{const t=scrollY>200?'Player':'Month';if($('toMonth').textContent!==t)$('toMonth').textContent=t},{passive:true});
+$('all').onclick=()=>{start(jams[0]);up()};$('dip').onclick=()=>{const o=jams.filter(j=>j!==cur||jams.length===1);start(o[Math.random()*o.length|0]);up()};
+$('share').onclick=async()=>{const u=location.href.split('#')[0]+`#day-${cur.day}`;try{await navigator.clipboard.writeText(u);$('say').textContent=`Link to day ${cur.day} copied.`}catch{$('say').textContent=u}};
+if('mediaSession'in navigator)for(const[k,f]of[['play',toggle],['pause',toggle],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)],['seekto',e=>seekTo(e.seekTime/cur.secs)]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+addEventListener('keydown',e=>{
+ if($('pad').open||e.ctrlKey||e.metaKey||e.altKey||e.target.id==='seek')return;
+ if(e.key===' '&&!e.target.closest?.('button,a,summary')){e.preventDefault();toggle()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
+});
+
+// Effects. The jam keeps running silently underneath, so letting go always lands back in time.
+const KEYS=['1','2','3','4','q','w','e','r','a','s','d','f'];
+const FX=[
+ ['loop','Loop','M44 7C36 3.200 29 1.800 21 1.800C10 1.800 3 4 3 7S10 12.200 21 12.200C29 12.200 36 10.800 44 7S59 1.800 67 1.800C78 1.800 85 4 85 7S78 12.200 67 12.200C59 12.200 52 10.800 44 7',''],
+ ['stut','Stutter','M4 14V1.600H22M28 14V1.600H43M49 14V1.600H61M67 14V1.600H76M82 14V1.600H88',''],
+ ['back','Backwards','','M42 0V14C36 9.500 22 7.500 2 7C22 6.500 36 4.500 42 0M86 0V14C80 9.500 66 7.500 46 7C66 6.500 80 4.500 86 0'],
+ ['stop','Tape stop','M3 14V6C3 0 19 0 19 6V8C19 14 37 14 37 9C37 5.800 50 5.800 52 9C54 12.500 62 12.400 88 12.400',''],
+ ['slow','Half speed','M3 9V7C3 0 44 0 44 7S85 14 85 7V5',''],
+ ['fast','Double speed','M3 14V6C3 0 19.400 0 19.400 6V8C19.400 14 35.800 14 35.800 8V6C35.800 0 52.200 0 52.200 6V8C52.200 14 68.600 14 68.600 8V6C68.600 0 85 0 85 6V14',''],
+ ['crush','Crush','M0 12.400H18V8.750H38V5.150H60V1.600H88',''],
+ ['gate','Gate','M0 12.400H12V1.600H32V12.400H54V1.600H74V12.400H88',''],
+ ['wob','Wobble','M3 7C3 -.2 30.300 -.2 30.300 7S57.600 14.200 57.600 7S85 -.2 85 7M3 7C3 14.200 30.300 14.200 30.300 7S57.600 -.2 57.600 7S85 14.200 85 7',''],
+ ['echo','Echo','M3 7A19 5.300 0 1 0 41 7A19 5.300 0 1 0 3 7M47 7A12 3.500 0 1 0 71 7A12 3.500 0 1 0 47 7','M75 7A6.500 1.900 0 1 0 88 7A6.500 1.900 0 1 0 75 7'],
+ ['space','Space','M3 7A41 5.500 0 1 0 85 7A41 5.500 0 1 0 3 7','M25 7A19 2.300 0 1 0 63 7A19 2.300 0 1 0 25 7'],
+ ['radio','Radio','M3 5.400H85V12.400H3zM16 5.400L66 .3','M52 8.900A10 1.500 0 1 0 72 8.900A10 1.500 0 1 0 52 8.900']];
+const TAPE=new Set(['loop','stut','back','stop','slow','fast']);
+// Drawn like the titles: everything is stretched four times taller, so level strokes come out fat and upright ones thin.
+$('fx').innerHTML=FX.map(([k,n,d,f],i)=>`<button data-fx="${k}" aria-pressed="false"><kbd>${KEYS[i].toUpperCase()}</kbd><svg viewBox="0 0 88 56" preserveAspectRatio="xMinYMax" aria-hidden="true"><g transform="scale(1 4)"><path d="${d}"/><path class="f" d="${f}"/></g></svg><span>${n}</span></button>`).join('');
+const key=k=>$('fx').querySelector(`[data-fx=${k}]`);
+let ctx,nodes=null,rig=null,ask=0,shared=null;const on=new Map(),held=new Map();
+const HINT='Tap to keep an effect on, hold for a burst, slide up for more.';
+const ease=(param,v,t=.008)=>param.setTargetAtTime(v,ctx.currentTime,t);
+function build(){
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch{}
+ const G=v=>{const g=ctx.createGain();g.gain.value=v;return g},F=(type,f,q=.7)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b};
+ const bus=G(1);let at=bus;
+ // Each insert crossfades between the sound going past it and the sound going through it.
+ const insert=(a,b=a)=>{const dry=G(1),wet=G(0),sum=G(1);at.connect(dry).connect(sum);at.connect(a);b.connect(wet).connect(sum);at=sum;return v=>{ease(dry.gain,v?0:1);ease(wet.gain,v)}};
+ const pre=G(1),shape=ctx.createWaveShaper(),post=G(1);pre.connect(shape).connect(post);const crush=insert(pre,post);
+ const band=F('highpass',500),band2=F('lowpass',2600,2);band.connect(band2);const radio=insert(band,band2);
+ const sweep=F('lowpass',900,7),lfo=ctx.createOscillator(),depth=G(2200);lfo.connect(depth).connect(sweep.detune);lfo.start();const wob=insert(sweep);
+ const gate=G(1);at.connect(gate);const lo=F('lowpass',20000),hi=F('highpass',10),out=ctx.createDynamicsCompressor();out.threshold.value=-6;
+ gate.connect(lo).connect(hi).connect(out).connect(ctx.destination);
+ const send=G(0),delay=ctx.createDelay(2),fb=G(.55);hi.connect(send).connect(delay).connect(fb).connect(delay);delay.connect(out);
+ const room=G(0),verb=ctx.createConvolver(),len=ctx.sampleRate*2.6|0,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ verb.buffer=ir;hi.connect(room).connect(verb).connect(out);
+ return{bus,crush,shape,radio,band,band2,wob,lfo,gate,lo,hi,send,fb,delay,room};
+}
+const where=()=>rig?((ctx.currentTime-rig.t0+rig.from)%rig.buf.duration):0;
+function run(buf,from,look,off){
+ if(rig.src){const g=rig.gain,s=rig.src;ease(g.gain,0);s.stop(ctx.currentTime+.08)}
+ const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buf;src.loop=true;src.connect(gain).connect(nodes.bus);src.start(0,from);
+ Object.assign(rig,{buf,src,gain,from,look,off,t0:ctx.currentTime});duck();
+}
+async function openPads(){
+ if(!cur)return;const j=cur,mine=++ask,was=!audio.paused;
+ nodes??=build();ctx.resume();filter(.5);
+ $('ptitle').textContent=j.title;$('phint').textContent='Loading the effects…';
+ $('orig').hidden=$('send').hidden=true;$('new').textContent='Make your own jam';$('new').disabled=true;$('pad').showModal();bars($('scope'),j);
+ try{
+  const r=await fetch(file(j));if(!r.ok)throw 0;
+  const raw=await r.arrayBuffer(),buf=await new Promise((y,n)=>ctx.decodeAudioData(raw,y,n));
+  if(mine!==ask||!$('pad').open)return;
+  const from=loaded===j?Math.min(audio.currentTime,buf.duration-.1):0;audio.pause();
+  nodes.delay.delayTime.value=Math.min(1.9,j.beat*.75);
+  rig={j,was,whole:buf,home:null};run(buf,from,j,j.off);$('new').disabled=false;$('phint').textContent=HINT;watch();
+  if(shared?.day===j.day){make(shared.seed);shared=null;$('mess').textContent='Mess with it'}
+ }catch{if(mine===ask)$('phint').textContent='The effects would not load. Close and try again.'}
+}
+function voice(buffer,at,{a=0,b=buffer.duration,rate=1}={}){
+ const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;s.playbackRate.value=rate;s.loop=true;s.loopStart=a;s.loopEnd=Math.min(buffer.duration,b);
+ g.gain.value=0;ease(g.gain,1,.003);s.connect(g).connect(nodes.bus);s.start(0,at);
+ return{s,stop(){ease(g.gain,0);s.stop(ctx.currentTime+.08)}};
+}
+// A stretch of the jam that starts on the beat, joined part-way through so it never slips.
+function cycle(len){const at=where(),g=rig.off+Math.floor((at-rig.off)/len)*len,a=Math.max(0,g);return voice(rig.buf,Math.max(a,at),{a,b:g+len})}
+const pick=(a,list)=>list[Math.min(list.length-1,a*list.length|0)];
+function begin(k,a){
+ const B=rig.j.beat,N=nodes;
+ if(k==='loop'||k==='stut'){
+  const lens=k==='loop'?[4,2,1]:[.5,.25,.125];let l=pick(a,lens),v=cycle(l*B);
+  return{set(x){const m=pick(x,lens);if(m!==l){l=m;v.stop();v=cycle(l*B)}},stop(){v.stop()}};
+ }
+ if(k==='back'){
+  const at=where(),sr=rig.buf.sampleRate,len=Math.floor(Math.max(B,Math.min(at,8*B))*sr),end=Math.max(len,Math.floor(at*sr)),b=ctx.createBuffer(rig.buf.numberOfChannels,len,sr);
+  for(let c=0;c<b.numberOfChannels;c++)b.copyToChannel(rig.buf.getChannelData(c).slice(end-len,end).reverse(),c);
+  const v=voice(b,0);v.s.playbackRate.value=pick(a,[.5,1,2]);return{set:x=>v.s.playbackRate.value=pick(x,[.5,1,2]),stop:v.stop};
+ }
+ if(k==='stop'){const v=voice(rig.buf,where()),r=v.s.playbackRate;r.setValueAtTime(1,ctx.currentTime);r.linearRampToValueAtTime(.001,ctx.currentTime+B*(3.2-a*2.4));return{set(){},stop:v.stop}}
+ if(k==='slow'||k==='fast'){const f=x=>k==='slow'?pick(x,[.75,.5,.25]):pick(x,[1.5,2,4]),v=voice(rig.buf,where(),{rate:f(a)});return{set:x=>v.s.playbackRate.value=f(x),stop:v.stop}}
+ if(k==='crush'){const set=x=>{const n=Math.pow(2,5-x*4),c=new Float32Array(2049);for(let i=0;i<2049;i++)c[i]=Math.round((i/1024-1)*n)/n;N.shape.curve=c};set(a);N.crush(.9);return{set,stop:()=>N.crush(0)}}
+ if(k==='radio'){const set=x=>{ease(N.band.frequency,250+x*900);ease(N.band2.frequency,4200-x*2600)};set(a);N.radio(3.5);return{set,stop:()=>N.radio(0)}}
+ if(k==='wob'){const set=x=>N.lfo.frequency.value=pick(x,[.5,1,2,4])/B;set(a);N.wob(1);return{set,stop:()=>N.wob(0)}}
+ if(k==='echo'){const set=x=>{ease(N.send.gain,.4+x*.6);ease(N.fb.gain,.35+x*.45)};set(a);return{set,stop:()=>{ease(N.send.gain,0);ease(N.fb.gain,.5)}}}
+ if(k==='space'){const set=x=>ease(N.room.gain,.05+x*.3);set(a);return{set,stop:()=>ease(N.room.gain,0)}}
+ if(k==='gate'){
+  let l,s;const set=x=>{const m=pick(x,[.5,.25,.125]);if(m===l)return;l=m;s?.stop();
+   const sr=ctx.sampleRate,n=Math.round(l*B*sr),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),e=sr*.004;for(let i=0;i<n;i++)d[i]=Math.max(0,Math.min(1,i/e,(n*.55-i)/e));
+   s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(N.gate.gain);const ph=(where()-rig.off)%(l*B);s.start(0,ph<0?ph+l*B:ph)};
+  N.gate.gain.cancelScheduledValues(0);N.gate.gain.value=0;set(a);return{set,stop(){s.stop();N.gate.gain.value=1}};
+ }
+}
+const duck=()=>{if(rig?.gain)ease(rig.gain.gain,[...on.keys()].some(k=>TAPE.has(k))?0:1)};
+function setOn(k,a=.5){
+ if(!rig||on.has(k))return;if(TAPE.has(k))for(const o of[...on.keys()])if(TAPE.has(o))setOff(o);
+ on.set(k,begin(k,a));const b=key(k);b.classList.add('hit');b.setAttribute('aria-pressed','true');b.style.setProperty('--a',a);duck();
+}
+function setOff(k){const f=on.get(k);if(!f)return;f.stop();on.delete(k);const b=key(k);b.classList.remove('hit');b.setAttribute('aria-pressed','false');duck()}
+const allOff=()=>{held.clear();[...on.keys()].forEach(setOff)};
+function press(id,b,y=0){
+ if(!rig||held.has(id))return;const k=b.dataset.fx,was=on.has(k);
+ held.set(id,{k,y,was,t:performance.now(),moved:false});if(!was)setOn(k);navigator.vibrate?.(8);
+}
+function slide(id,y){const h=held.get(id);if(!h||!on.has(h.k))return;if(Math.abs(y-h.y)>8)h.moved=true;if(h.moved){const a=Math.max(0,Math.min(.999,.5+(h.y-y)/160));on.get(h.k).set(a);key(h.k).style.setProperty('--a',a)}}
+function lift(id){
+ const h=held.get(id);if(!h)return;held.delete(id);const tap=performance.now()-h.t<260&&!h.moved;
+ if(h.was?tap:(!tap||h.k==='stop'))setOff(h.k);
+}
+function filter(f){
+ $('knob').style.left=`${f*100}%`;if(!nodes)return;const d=(f-.5)*2,x=Math.abs(d)<.06?0:d;
+ ease(nodes.lo.frequency,x<0?20000*Math.pow(.01,-x):20000,.02);ease(nodes.hi.frequency,x>0?10*Math.pow(400,x):10,.02);
+}
+function watch(){if(!rig)return;bars($('scope'),rig.look,where()/rig.buf.duration);requestAnimationFrame(watch)}
+
+// The jam maker: takes two or three of the strongest bars, re-orders their hits into a new beat and
+// lays a slowed-down stretch underneath. The same seed always gives the same jam, so a link can carry it.
+const BEATS=['k.h.s.h.','k.hks.h.','k.h.s.kh','khh.s.hk','k..ks.h.','k.hhs.kh'];
+function plan(j,seed){
+ let q=seed>>>0;const R=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},any=l=>l[R()*l.length|0];
+ const step=j.beat/2,kit=j.kit.length?j.kit:[[0,[99,0,0,0,50,0,0,0],[0,0,60,0,99,0,60,0]]];
+ const from=[any(kit),any(kit),any(kit)],hits=from.flatMap(([t,k,h])=>k.map((v,i)=>({t:t+i*step,k:v,h:h[i]})));
+ const top=f=>any([...hits].sort((a,b)=>f(b)-f(a)).slice(0,3)).t;
+ const kick=top(x=>x.k-x.h*.4),snare=top(x=>x.h+x.k*.3),hats=[top(x=>x.h-x.k*.8),top(x=>x.h-x.k*.8)],home=from[0][0];
+ const beat=any(BEATS),alt=any(BEATS),out=[];
+ for(let bar=0;bar<8;bar++){
+  const fill=bar%4===3,p=bar%4===2?alt:beat,keep=R()<.35;
+  for(let i=0;i<8;i++){
+   const at=(bar*8+i)*step,c=p[i];
+   if(fill&&i>=6){const t=i===6?snare:kick;for(let n=0;n<2;n++)out.push({at:at+n*step/2,t,len:step/2,g:.8,rev:bar===7&&i===7});continue}
+   if(keep&&i<4&&!fill)out.push({at,t:from[1][0]+i*step,len:step,g:.9});
+   else if(c==='k')out.push({at,t:kick,len:step,g:1});
+   else if(c==='s')out.push({at,t:snare,len:step,g:1});
+   else if(c==='h')out.push({at,t:hats[i>>1&1],len:step,g:.8});
+   else out.push({at,t:home+i*step,len:step,g:.7});
+  }
+ }
+ const bed=any(kit)[0];for(let n=0;n<4;n++)out.push({at:n*16*step,t:bed,len:16*step,g:.4,rate:.5});
+ return{out,secs:64*step,step};
+}
+async function make(seed){
+ const r=rig;if(!r)return;const j=r.j,p=plan(j,seed),sr=r.whole.sampleRate,off=new OfflineAudioContext(2,Math.round(p.secs*sr),sr);
+ $('new').disabled=true;let back=null;
+ const cook=()=>{for(const s of p.out){
+  const n=off.createBufferSource(),g=off.createGain(),rate=s.rate||1,len=Math.min(s.len,p.secs-s.at);let from=r.whole,at=Math.min(s.t,r.whole.duration-s.len*rate);
+  if(s.rev){const m=Math.floor(s.len*sr),a=Math.floor(at*sr);back=off.createBuffer(r.whole.numberOfChannels,m,sr);for(let c=0;c<back.numberOfChannels;c++)back.copyToChannel(r.whole.getChannelData(c).slice(a,a+m).reverse(),c);from=back;at=0}
+  n.buffer=from;
+  n.playbackRate.value=rate;g.gain.setValueAtTime(0,s.at);g.gain.linearRampToValueAtTime(s.g,s.at+.003);g.gain.setValueAtTime(s.g,s.at+len-.008);g.gain.linearRampToValueAtTime(0,s.at+len);
+  if(s.rate){const f=off.createBiquadFilter();f.type='highpass';f.frequency.value=180;n.connect(f).connect(g)}else n.connect(g);
+  g.connect(off.destination);n.start(s.at,Math.max(0,at));n.stop(s.at+len);
+ }};
+ let buf;try{cook();buf=await off.startRendering()}catch{$('new').disabled=false;$('phint').textContent='That one would not come out. Try again.';return}
+ $('new').disabled=false;if(rig!==r)return;
+ // Bring it up to the loudness of the original, and draw it in the colours of the parts it came from.
+ const d=buf.getChannelData(0),d2=buf.getChannelData(1),B=256,peaks=[];let max=0;for(let i=0;i<d.length;i+=3)max=Math.max(max,Math.abs(d[i]),Math.abs(d2[i]));
+ const lift=max?.89/max:1;if(max)for(const c of[d,d2])for(let i=0;i<c.length;i++)c[i]*=lift;
+ for(let i=0;i<B;i++){const a=Math.floor(i*d.length/B),z=Math.floor((i+1)*d.length/B);let e=0;for(let k=a;k<z;k+=4)e+=d[k]*d[k];peaks.push(Math.sqrt(e/((z-a)/4)));}
+ const m=Math.max(...peaks)||1;
+ r.home??=where();allOff();r.seed=seed;run(buf,0,{peaks:peaks.map(v=>99*Math.pow(v/m,.7)),secs:p.secs},0);
+ $('new').textContent='Make another';$('orig').hidden=$('send').hidden=false;$('phint').textContent=`Your jam, made from ${j.title}. The effects work on it too.`;
+}
+function original(){if(!rig||rig.home===null)return;allOff();run(rig.whole,rig.home,rig.j,rig.j.off);rig.home=null;$('orig').hidden=$('send').hidden=true;$('new').textContent='Make your own jam';$('phint').textContent=HINT}
+function shutPads(){
+ ask++;allOff();if(!rig)return;
+ const at=rig.home??where(),{j,src,was}=rig;src.stop();rig=null;ctx.suspend();
+ if(was)start(j,at);else if(loaded!==j){loaded=j;wantAt=at;audio.src=file(j);tick()}else{if(audio.readyState)audio.currentTime=at;else wantAt=at;tick()}
+}
+$('mess').onclick=openPads;$('pclose').onclick=()=>$('pad').close();$('pad').onclose=shutPads;$('pad').oncontextmenu=e=>e.preventDefault();
+$('new').onclick=()=>make(Math.random()*1e6|0);$('orig').onclick=original;
+$('send').onclick=async()=>{const u=location.href.split('#')[0]+`#mix-${rig.j.day}-${rig.seed}`;try{await navigator.clipboard.writeText(u);$('phint').textContent='Link to your jam copied.'}catch{$('phint').textContent=u}};
+$('fx').onpointerdown=e=>{const b=e.target.closest('button');if(!b||e.button)return;$('fx').setPointerCapture(e.pointerId);press(e.pointerId,b,e.clientY)};
+$('fx').onpointermove=e=>slide(e.pointerId,e.clientY);
+$('fx').onpointerup=$('fx').onpointercancel=$('fx').onlostpointercapture=e=>lift(e.pointerId);
+{let down=false;const r=$('ribbon'),go=e=>{const b=r.getBoundingClientRect();filter(Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)))};
+ r.onpointerdown=e=>{down=true;r.setPointerCapture(e.pointerId);go(e)};r.onpointermove=e=>down&&go(e);r.onpointerup=r.onpointercancel=()=>{down=false;filter(.5)}}
+$('pad').addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;const i=KEYS.indexOf(e.key.toLowerCase()),b=i>=0?key(FX[i][0]):(e.key===' '||e.key==='Enter')&&e.target.closest('#fx button');
+ if(b){e.preventDefault();if(!e.repeat)press('k'+e.code,b)}
+});
+addEventListener('keyup',e=>lift('k'+e.code));
+const letGo=()=>[...held.keys()].forEach(lift);addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>document.hidden&&letGo());
+const mins=Math.round(jams.reduce((s,j)=>s+j.secs,0)/60);
+$('sum').textContent=jams.length?`${jams.length===31?'All 31 jams':`${jams.length} of 31 jams`}, ${mins} minute${mins===1?'':'s'}`:'No jams yet';$('pre').textContent=DATA.preview||'';
+if(jams.length)for(const i of['deck','keys','lnk','go','about'])$(i).hidden=false;
+const linked=()=>{
+ const m=location.hash.match(/^#mix-(\d+)-(\d+)$/),j=m&&byDay.get(+m[1]);
+ shared=j?{day:j.day,seed:+m[2]}:null;$('mess').textContent=j?'Play this remix':'Mess with it';
+ return j||byDay.get(+(location.hash.match(/^#day-(\d+)$/)||[])[1]);
+};
+const first=linked()||jams[jams.length-1];if(first)show(first);
+addEventListener('hashchange',()=>{const j=linked();if(j&&j!==cur){audio.pause();show(j)}});
+const size=new ResizeObserver(()=>{if(!cur)return;$('art').scrollTo({left:jams.indexOf(cur)*$('art').clientWidth,behavior:'instant'});fit();if($('pad').open)bars($('scope'),rig?.look||cur)});size.observe($('art'));
+document.fonts?.ready.then(()=>cur&&fit());
+}
+</script>
+</body>
+</html>
