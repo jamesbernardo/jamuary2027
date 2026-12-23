@@ -23,8 +23,11 @@ jobs:
       - run: /usr/bin/python3 build.py --out dist
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: site-${{ github.run_attempt }}  # a new name each attempt, so "Re-run jobs" works
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: site-${{ github.run_attempt }}
       - name: Report files that could not be used
         run: if [ -s problems.txt ]; then cat problems.txt; exit 1; fi
